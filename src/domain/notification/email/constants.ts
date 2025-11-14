@@ -1,0 +1,15 @@
+export const MAIL_TEMPLATES = [
+  'signup_confirmation',
+  'signup_otp',
+  'forgot_password_otp',
+  'resend_otp',
+  'org_invite',
+  'little_credit',
+  'little_debit',
+  'little_card_charge',
+  'little_card_debit',
+  'revstack_credit',
+  'revstack_debit',
+  'revstack_onboarding_notification',
+  'revstack_org_invite',
+];

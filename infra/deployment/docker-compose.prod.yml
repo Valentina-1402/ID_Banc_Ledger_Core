@@ -1,0 +1,96 @@
+networks:
+  ledger_public:
+
+volumes:
+  ledger_redis_data:
+
+services:
+  app:
+    image: schoolabledeveloper/schoolable:v3-prod
+    command: node dist/src/main.js
+    ports:
+      - 6123:6000
+    env_file: '.env'
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        delay: 10s
+      rollback_config:
+        parallelism: 0
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:6000/health/app']
+    volumes:
+      - ./service-account-key.json:/usr/src/app/service-account-key.json
+    networks:
+      - ledger_public
+
+  worker:
+    image: schoolabledeveloper/schoolable:v3-prod
+    command: node dist/src/worker.js
+    ports:
+      - 3123:3001
+    env_file: '.env'
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        delay: 10s
+      rollback_config:
+        parallelism: 0
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3001']
+    networks:
+      - ledger_public
+
+  lqueue:
+    image: schoolabledeveloper/schoolable:v3-prod
+    command: node dist/src/ledger-queue.js
+    ports:
+      - 4123:3002
+    env_file: '.env'
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        delay: 10s
+      rollback_config:
+        parallelism: 0
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3002']
+    networks:
+      - ledger_public
+
+  # redis:
+  #   image: redis:latest
+  #   ports:
+  #     - 6379:6379
+  #   restart: always
+  #   volumes:
+  #     - ledger_redis_data:/data
+  #   networks:
+  #     - ledger_public

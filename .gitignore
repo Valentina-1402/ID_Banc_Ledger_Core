@@ -1,0 +1,56 @@
+# compiled output
+/dist
+/node_modules
+/db-data
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+package-lock.json
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+/.vscode
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+#ignore migrations roller
+db*.sh
+rundev
+
+.env
+
+package-lock.json
+
+/v2-migrations
+/v2-migration
+/v2-migrate
+/uploads
+
+# Sentry Config File
+.sentryclirc
+service-account-key.json
+

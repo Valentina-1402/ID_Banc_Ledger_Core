@@ -1,0 +1,28 @@
+{
+  "apps": [
+    {
+      "name": "main",
+      "script": "dist/src/main.js",
+      "cwd": "./",
+      "instances": "1",
+      "exec_mode": "cluster",
+      "watch": true
+    },
+    {
+      "name": "worker",
+      "script": "dist/src/worker.js",
+      "cwd": "./",
+      "instances": "1",
+      "exec_mode": "cluster",
+      "watch": true
+    },
+    {
+      "name": "ledger-queue",
+      "script": "dist/src/ledger-queue.js",
+      "cwd": "./",
+      "instances": "1",
+      "exec_mode": "cluster",
+      "watch": true
+    }
+  ]
+}

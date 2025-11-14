@@ -1,0 +1,43 @@
+import { PaginatedQueryBuilder } from 'src/core/utils/paginator/builder';
+import {
+  FilterQueryOrder,
+  PaginatedResponseWithJoins,
+} from 'src/core/types/types';
+import { fetchJoinData } from 'src/core/utils/paginator/query-paginator-join';
+import { JoinFilter } from 'src/core/utils/paginator/query-dto';
+
+export class SchoolablePayPaymentBeneficiaryJoinQueryBuilder<M> {
+  queryBuilder: PaginatedQueryBuilder;
+  mainTableName: string;
+
+  constructor(tableName: string) {
+    this.queryBuilder = new PaginatedQueryBuilder();
+    this.mainTableName = tableName;
+  }
+
+  join(input: JoinFilter): SchoolablePayPaymentBeneficiaryJoinQueryBuilder<M> {
+    console.log(input);
+    return this;
+  }
+
+  query(
+    input:
+      | {
+          order?: FilterQueryOrder;
+          pageSize?: number;
+          pageNumber?: number;
+          filter?: Record<string, unknown>;
+        }
+      | undefined,
+  ): SchoolablePayPaymentBeneficiaryJoinQueryBuilder<M> {
+    this.queryBuilder = this.queryBuilder.query(input);
+    return this;
+  }
+
+  async execute(): Promise<PaginatedResponseWithJoins<M>> {
+    return fetchJoinData({
+      tableName: this.mainTableName,
+      pagination: this.queryBuilder.getInput(),
+    });
+  }
+}

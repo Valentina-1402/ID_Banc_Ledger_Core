@@ -1,0 +1,105 @@
+x-logging: &default-logging
+  driver: 'json-file'
+  options:
+    max-size: '1m'
+    max-file: '1'
+    tag: '{{.Name}}'
+
+networks:
+  traefik_public:
+
+volumes:
+  ledger_redis_data:
+
+name: apps
+
+services:
+  app:
+    container_name: app
+    image: schoolabledeveloper/schoolable:v3-dev
+    command: node dist/src/main.js
+    ports:
+      - 6123:6000
+    env_file: '.env'
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        order: start-first
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    depends_on:
+      - redis
+    labels:
+      logging: 'promtail'
+      logging_jobname: 'containerlogs'
+    logging: *default-logging
+    volumes:
+      - ./service-account-key.json:/usr/src/app/
+    networks:
+      - traefik_public
+
+  worker:
+    container_name: worker
+    image: schoolabledeveloper/schoolable:v3-dev
+    command: node dist/src/worker.js
+    ports:
+      - 3123:3001
+    env_file: '.env'
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        order: start-first
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    labels:
+      logging: 'promtail'
+      logging_jobname: 'containerlogs'
+    logging: *default-logging
+    networks:
+      - traefik_public
+
+  lqueue:
+    container_name: lqueue
+    image: schoolabledeveloper/schoolable:v3-dev
+    command: node dist/src/ledger-queue.js
+    ports:
+      - 4123:3002
+    env_file: '.env'
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        order: start-first
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 15s
+        max_attempts: 3
+        window: 120s
+    labels:
+      logging: 'promtail'
+      logging_jobname: 'containerlogs'
+    logging: *default-logging
+    networks:
+      - traefik_public
+
+  redis:
+    container_name: redis
+    image: redis:latest
+    ports:
+      - 6379:6379
+    restart: always
+    volumes:
+      - ledger_redis_data:/data
+    networks:
+      - traefik_public
